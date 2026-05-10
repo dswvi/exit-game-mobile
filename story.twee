@@ -1,0 +1,291 @@
+:: StoryTitle
+Code der digitalen Stadt
+
+:: StoryData
+{
+  "ifid": "C4E12451-6D72-43CB-91C8-DSWVIEXIT2026",
+  "format": "SugarCube",
+  "format-version": "2.36.1",
+  "start": "Start",
+  "tag-colors": {
+    "dswvi": "cyan",
+    "quiz": "yellow"
+  },
+  "zoom": 1
+}
+
+:: StoryInit
+<<set $letters = "">>
+
+:: Start [dswvi]
+# Code der digitalen Stadt
+
+Die digitale Stadt Bremen steht kurz vor dem Update. Sieben Wissensschleusen sind verriegelt. Jede richtige Lösung gibt dir einen Buchstaben.
+
+**Mission:** Recherchiere kurz auf den HSB-Seiten, kombiniere die Informationen und finde heraus, wie der duale Studiengang Wirtschafts- und Verwaltungsinformatik funktioniert.
+
+[[Spiel starten->Kammer 1]]
+
+:: Kammer 1 [quiz]
+## Der Studiensteckbrief flackert
+
+Welche Kombination beschreibt den DSWVI an der Hochschule Bremen korrekt?
+
+Quelle: https://www.hs-bremen.de/studieren/studiengang/dualer-studiengang-wirtschafts-und-verwaltungsinformatik-b-a/
+
+<<radiobutton "$q1" "Bachelor of Arts, 7 Semester, 210 Credits">> Bachelor of Arts, 7 Semester, 210 Credits
+
+<<radiobutton "$q1" "Bachelor of Arts, 6 Semester, 180 Credits">> Bachelor of Arts, 6 Semester, 180 Credits
+
+<<radiobutton "$q1" "Bachelor of Science, 7 Semester, 210 Credits">> Bachelor of Science, 7 Semester, 210 Credits
+
+<<radiobutton "$q1" "Bachelor of Arts, 7 Semester, 180 Credits">> Bachelor of Arts, 7 Semester, 180 Credits
+
+<<button "Prüfen">>
+  <<if $q1 === "Bachelor of Arts, 7 Semester, 210 Credits">>
+    <<goto "Kammer 1 richtig">>
+  <<else>>
+    <<goto "Kammer 1 falsch">>
+  <</if>>
+<</button>>
+
+:: Kammer 1 falsch
+Noch nicht. Schau in der Übersicht nach Abschluss, Regelstudienzeit und Credits.
+
+[[Zurück->Kammer 1]]
+
+:: Kammer 1 richtig
+<<set $letters += "G">>
+Richtig: Der Studiengang führt zum Bachelor of Arts, dauert 7 Semester und umfasst 210 Credits.
+
+**Buchstabe:** G
+
+[[Weiter->Kammer 2]]
+
+:: Kammer 2 [quiz]
+## Das Bewerbungsportal verlangt einen Schlüssel
+
+Was brauchst du neben der passenden Hochschulzugangsberechtigung für die Bewerbung?
+
+Quelle: https://www.hs-bremen.de/studieren/studiengang/dualer-studiengang-wirtschafts-und-verwaltungsinformatik-b-a/partnerunternehmen/
+
+<<radiobutton "$q2" "Einen Studienvertrag mit einem Praxispartner">> Einen Studienvertrag mit einem Praxispartner
+
+<<radiobutton "$q2" "Eine abgeschlossene Ausbildung in öffentlicher Verwaltung">> Eine abgeschlossene Ausbildung in öffentlicher Verwaltung
+
+<<radiobutton "$q2" "Ein Vorpraktikum bei einer IT-Abteilung der HSB">> Ein Vorpraktikum bei einer IT-Abteilung der HSB
+
+<<radiobutton "$q2" "Eine Zusage für ein verpflichtendes Auslandssemester">> Eine Zusage für ein verpflichtendes Auslandssemester
+
+<<button "Prüfen">>
+  <<if $q2 === "Einen Studienvertrag mit einem Praxispartner">>
+    <<goto "Kammer 2 richtig">>
+  <<else>>
+    <<goto "Kammer 2 falsch">>
+  <</if>>
+<</button>>
+
+:: Kammer 2 falsch
+Noch nicht. Die gesuchte Voraussetzung verbindet Bewerbung und Praxispartner.
+
+[[Zurück->Kammer 2]]
+
+:: Kammer 2 richtig
+<<set $letters += "O">>
+Genau: Für die Bewerbung ist ein Studienvertrag mit einem Praxispartner erforderlich.
+
+**Buchstabe:** O
+
+[[Weiter->Kammer 3]]
+
+:: Kammer 3 [quiz]
+## Der Taktgeber der Praxisphasen
+
+Welche Aussage trifft den Praxisbezug am besten?
+
+Quelle: https://www.hs-bremen.de/studieren/studiengang/dualer-studiengang-wirtschafts-und-verwaltungsinformatik-b-a/
+
+<<radiobutton "$q3" "Transfer">> Nach Theoriephasen folgt der Theorie-Praxis-Transfer; das 5. Semester findet vollständig beim Praxispartner statt.
+
+<<radiobutton "$q3" "Optional">> Die Praxisphase beginnt erst nach dem 6. Semester als optionales Berufspraktikum.
+
+<<radiobutton "$q3" "Wochenende">> Die Praxisanteile liegen ausschließlich in Wochenendseminaren an der Hochschule.
+
+<<radiobutton "$q3" "Ausland">> Das 5. Semester ist als verpflichtendes internationales Mobilitätssemester angelegt.
+
+<<button "Prüfen">>
+  <<if $q3 === "Transfer">>
+    <<goto "Kammer 3 richtig">>
+  <<else>>
+    <<goto "Kammer 3 falsch">>
+  <</if>>
+<</button>>
+
+:: Kammer 3 falsch
+Noch nicht. Achte auf den Theorie-Praxis-Transfer und auf das besondere 5. Semester.
+
+[[Zurück->Kammer 3]]
+
+:: Kammer 3 richtig
+<<set $letters += "V">>
+Tür offen: Die Praxis ist durchgängig integriert, und das fünfte Semester findet komplett beim Praxispartner statt.
+
+**Buchstabe:** V
+
+[[Weiter->Kammer 4]]
+
+:: Kammer 4 [quiz]
+## Partnernetzwerk entsperren
+
+Welche vier Beispiele stehen auf der aktuellen Partnerliste? Gib die Anfangsbuchstaben in dieser Reihenfolge ein: Dataport AöR, Freie Hansestadt Bremen, Magistrat Bremerhaven, Bremer Straßenbahn AG.
+
+Quelle: https://www.hs-bremen.de/studieren/studiengang/dualer-studiengang-wirtschafts-und-verwaltungsinformatik-b-a/partnerunternehmen/
+
+<<textbox "$partnercode" "">>
+
+<<button "Prüfen">>
+  <<if $partnercode.trim().toUpperCase() === "DFMB">>
+    <<goto "Kammer 4 richtig">>
+  <<else>>
+    <<goto "Kammer 4 falsch">>
+  <</if>>
+<</button>>
+
+:: Kammer 4 falsch
+Noch nicht. Die gesuchten Anfangsbuchstaben sind D, F, M und B.
+
+[[Zurück->Kammer 4]]
+
+:: Kammer 4 richtig
+<<set $letters += "T">>
+Netzwerk stabil: Diese vier Beispiele stehen auf der Partnerseite.
+
+**Buchstabe:** T
+
+[[Weiter->Kammer 5]]
+
+:: Kammer 5 [quiz]
+## Aufgabenkonsole der digitalen Verwaltung
+
+Welche Aufgaben passen zu späteren Einsatzfeldern? Gib den Code der vier passenden Aufgaben ein: Prozesse analysieren, IT-Anwendungen weiterentwickeln, rechtliche Rahmenbedingungen berücksichtigen, Digitalisierungsvorhaben begleiten.
+
+Quelle: https://www.hs-bremen.de/studieren/studiengang/dualer-studiengang-wirtschafts-und-verwaltungsinformatik-b-a/
+
+<<textbox "$taskcode" "">>
+
+<<button "Prüfen">>
+  <<if $taskcode.trim().toUpperCase() === "PIRD">>
+    <<goto "Kammer 5 richtig">>
+  <<else>>
+    <<goto "Kammer 5 falsch">>
+  <</if>>
+<</button>>
+
+:: Kammer 5 falsch
+Noch nicht. Der Code ist aus Prozesse, IT, Recht und Digitalisierung gebaut.
+
+[[Zurück->Kammer 5]]
+
+:: Kammer 5 richtig
+<<set $letters += "E">>
+Richtig kombiniert: Der Studiengang zielt auf Schnittstellenarbeit zwischen IT, Organisation, Recht und Digitalisierung.
+
+**Buchstabe:** E
+
+[[Weiter->Kammer 6]]
+
+:: Kammer 6 [quiz]
+## Der Modulpfad muss stimmen
+
+Welche vier Inhalte kommen im Studienverlauf oder in Wahlpflichtmodulen vor? Gib den Code der passenden Inhalte ein: Grundlagen der (Wirtschafts-)Informatik, Datenbanksysteme und Dateimanagement, Public Management, Informationssicherheit und Datenschutz.
+
+Quelle: https://www.hs-bremen.de/assets/hsb/de/Dokumente/Fakult%C3%A4ten/Fakult%C3%A4t_1/DSWVI/Modulhandbuch/DSWVI_Modulhandbuch-V_1_1.pdf
+
+<<textbox "$modulecode" "">>
+
+<<button "Prüfen">>
+  <<if $modulecode.trim().toUpperCase() === "GDPI">>
+    <<goto "Kammer 6 richtig">>
+  <<else>>
+    <<goto "Kammer 6 falsch">>
+  <</if>>
+<</button>>
+
+:: Kammer 6 falsch
+Noch nicht. Der Code kommt aus Grundlagen, Datenbanken, Public Management und Informationssicherheit.
+
+[[Zurück->Kammer 6]]
+
+:: Kammer 6 richtig
+<<set $letters += "C">>
+Perfekt: Diese Inhalte stehen im Studienverlauf, auf der Studiengangsseite oder im Modulhandbuch.
+
+**Buchstabe:** C
+
+[[Weiter->Kammer 7]]
+
+:: Kammer 7 [quiz]
+## Standortsignal an der Weser
+
+Das Studium findet an der Fakultät Wirtschaftswissenschaften statt. Wo findest du diese?
+
+Quelle: https://www.hs-bremen.de/die-hsb/fakultaeten/wirtschaftswissenschaften/
+Campuspläne: https://www.hs-bremen.de/raumfinder
+
+<<radiobutton "$q7" "werder">> Campus Werderstraße, Werderstraße 73, direkt an der Weser und in der Nähe von Innenstadt und Café Sand
+
+<<radiobutton "$q7" "airport">> Campus Airportstadt, Flughafenallee 10, in unmittelbarer Nähe zum Flughafen
+
+<<radiobutton "$q7" "neustadt">> Campus Neustadt, Neustadtswall 30, im Herzen der Neustadt
+
+<<radiobutton "$q7" "brill">> Campus Am Brill, Am Brill 2-4, direkt an der Schlachte
+
+<<button "Prüfen">>
+  <<if $q7 === "werder">>
+    <<goto "Kammer 7 richtig">>
+  <<else>>
+    <<goto "Kammer 7 falsch">>
+  <</if>>
+<</button>>
+
+:: Kammer 7 falsch
+Noch nicht. Nutze die Fakultätsseite und den Raumfinder. Gesucht ist der Campus der Fakultät Wirtschaftswissenschaften.
+
+[[Zurück->Kammer 7]]
+
+:: Kammer 7 richtig
+<<set $letters += "H">>
+Richtig: Der Standort ist der Campus Werderstraße, Werderstraße 73, direkt an der Weser und gut erreichbar aus der Innenstadt.
+
+**Buchstabe:** H
+
+[[Zum Tresor->Tresor]]
+
+:: Tresor
+## Der digitale Tresor wartet
+
+Gesammelte Buchstaben: **<<print $letters>>**
+
+Gib das Lösungswort ein.
+
+<<textbox "$solution" "">>
+
+<<button "Tresor öffnen">>
+  <<if $solution.trim().toUpperCase() === "GOVTECH">>
+    <<goto "Finale">>
+  <<else>>
+    <<goto "Tresor falsch">>
+  <</if>>
+<</button>>
+
+:: Tresor falsch
+Der Tresor bleibt zu. Prüfe die Reihenfolge der sieben Buchstaben.
+
+[[Zurück->Tresor]]
+
+:: Finale
+# Tombola-Code: GOVTECH-210
+
+Mission erfüllt. Ihr habt die wichtigsten Stationen des dualen Studiengangs freigeschaltet: Studienprofil, Praxisvertrag, Theorie-Praxis-Transfer, Partnernetzwerk, Aufgabenfelder, Curriculum und Studienort an der Weser.
+
+**Merksatz:** DSWVI verbindet IT, Organisation, Recht, Wirtschaft und Verwaltung - mit echter Praxis von Anfang an.

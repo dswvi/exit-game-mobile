@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSWVI Exit-Game: Code der digitalen Stadt</title>
+  <style>
+    :root {
+      --bg: #111923;
+      --panel: rgba(13, 20, 30, 0.84);
+      --line: rgba(255, 255, 255, 0.18);
+      --text: #f6fbff;
+      --muted: #c8d6df;
+      --cyan: #58d5e8;
+      --gold: #f0c45a;
+      --green: #80d28c;
+      --red: #ff6565;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.36);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body { overflow-x: hidden; }
+    button, input { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-image: var(--scene);
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.03);
+      transition: background-image 420ms ease, filter 420ms ease;
+      filter: saturate(1.04) contrast(1.04);
+    }
+
+    .veil {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(88, 213, 232, 0.34), transparent 28%),
+        radial-gradient(circle at 80% 66%, rgba(240, 196, 90, 0.22), transparent 34%),
+        linear-gradient(110deg, rgba(7, 10, 16, 0.8), rgba(10, 17, 26, 0.58) 48%, rgba(8, 12, 18, 0.84));
+    }
+
+    .data-rain {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(90deg, transparent 0 96%, rgba(88, 213, 232, 0.48) 96% 97%, transparent 97%),
+        linear-gradient(0deg, transparent 0 95%, rgba(240, 196, 90, 0.28) 95% 96%, transparent 96%);
+      background-size: 88px 88px;
+      animation: drift 15s linear infinite;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-88px, 88px, 0); }
+    }
+
+    .shell {
+      width: min(1160px, 100%);
+      min-height: min(780px, calc(100vh - 44px));
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      background: rgba(8, 13, 20, 0.74);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .hsb-logo {
+      width: 210px;
+      max-width: 100%;
+      height: 58px;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .title { min-width: 0; }
+
+    .title strong {
+      display: block;
+      font-size: clamp(1rem, 2.5vw, 1.28rem);
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .status {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      min-height: 34px;
+      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    .card,
+    .side {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      padding: clamp(18px, 3.2vw, 34px);
+      display: grid;
+      align-content: center;
+      gap: 18px;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-weight: 900;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      max-width: 850px;
+      font-size: clamp(2.2rem, 6.5vw, 5.2rem);
+    }
+
+    h2 {
+      max-width: 760px;
+      font-size: clamp(1.7rem, 3.9vw, 3.15rem);
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.58;
+      max-width: 780px;
+      font-size: clamp(1rem, 1.7vw, 1.14rem);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .brief {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-left: 4px solid var(--cyan);
+      background: rgba(6, 15, 22, 0.66);
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .choice {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.19);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      padding: 13px 14px;
+      text-align: left;
+      min-height: 48px;
+      cursor: pointer;
+      border-radius: 8px;
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .choice:hover,
+    .choice:focus-visible {
+      outline: none;
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(88, 213, 232, 0.72);
+    }
+
+    .choice.selected {
+      background: rgba(88, 213, 232, 0.18);
+      border-color: var(--cyan);
+    }
+
+    .choice .tag {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--gold);
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .primary,
+    .secondary {
+      border: 0;
+      border-radius: 8px;
+      min-height: 46px;
+      padding: 0 16px;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .primary {
+      color: #071016;
+      background: linear-gradient(135deg, var(--cyan), var(--gold));
+      box-shadow: 0 10px 24px rgba(88, 213, 232, 0.18);
+    }
+
+    .secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid var(--line);
+    }
+
+    .feedback {
+      min-height: 42px;
+      color: var(--muted);
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+
+    .feedback.good {
+      color: #eaffef;
+      border-color: rgba(128, 210, 140, 0.58);
+      background: rgba(128, 210, 140, 0.16);
+    }
+
+    .feedback.bad {
+      color: #fff0f0;
+      border-color: rgba(255, 101, 101, 0.54);
+      background: rgba(255, 101, 101, 0.14);
+    }
+
+    .input-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      min-width: 0;
+      min-height: 46px;
+      color: var(--text);
+      background: rgba(3, 8, 13, 0.62);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      text-transform: uppercase;
+    }
+
+    .side {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .image-window {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: #0b1118;
+    }
+
+    .image-window img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      animation: breathe 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes breathe {
+      from { transform: scale(1.02); }
+      to { transform: scale(1.08); }
+    }
+
+    .side-section {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 10px;
+    }
+
+    .letters {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+    }
+
+    .letter {
+      height: 40px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--line);
+      color: var(--gold);
+    }
+
+    .research {
+      min-height: 0;
+      overflow: auto;
+      padding: 14px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .research-card {
+      border-left: 3px solid rgba(88, 213, 232, 0.9);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+      font-size: 0.92rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    .research-card strong {
+      color: var(--text);
+    }
+
+    .research-card a {
+      width: fit-content;
+      border-radius: 8px;
+      border: 1px solid rgba(88, 213, 232, 0.55);
+      background: rgba(88, 213, 232, 0.12);
+      color: var(--text);
+      font-weight: 900;
+      padding: 8px 10px;
+      text-decoration: none;
+    }
+
+    .primary:focus-visible,
+    .secondary:focus-visible,
+    .research-card a:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .footer {
+      padding: 12px 14px;
+      color: rgba(246, 251, 255, 0.68);
+      font-size: 0.82rem;
+    }
+
+    .shake { animation: shake 260ms linear; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .success-code {
+      display: inline-grid;
+      grid-auto-flow: column;
+      gap: 8px;
+      margin-top: 6px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .success-code span {
+      display: grid;
+      place-items: center;
+      min-width: 40px;
+      height: 48px;
+      border-radius: 8px;
+      background: rgba(240, 196, 90, 0.18);
+      border: 1px solid rgba(240, 196, 90, 0.55);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 1.3rem;
+    }
+
+    @media (max-width: 900px) {
+      .app { padding: 12px; place-items: start center; }
+      .shell { min-height: calc(100vh - 24px); }
+      .topbar { grid-template-columns: 1fr; }
+      .status { justify-content: flex-start; }
+      .brand { grid-template-columns: 138px minmax(0, 1fr); }
+      .hsb-logo { width: 138px; }
+      .main { grid-template-columns: 1fr; }
+      .side { order: -1; grid-template-rows: auto auto auto; }
+      .research {
+        display: grid;
+        max-height: 230px;
+        border-top: 1px solid var(--line);
+      }
+      .footer { display: none; }
+      .image-window { aspect-ratio: 16 / 8; }
+      .input-line { grid-template-columns: 1fr; }
+      .title strong { white-space: normal; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="scene" id="scene"></div>
+    <div class="veil"></div>
+    <div class="data-rain"></div>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img class="hsb-logo" src="assets/hsb-logo.png" alt="HSB Hochschule Bremen">
+          <div class="title">
+            <strong>Code der digitalen Stadt</strong>
+            <span>Ein DSWVI Exit-Game der Hochschule Bremen</span>
+          </div>
+        </div>
+        <div class="status">
+          <div class="pill" id="room-pill">Start</div>
+          <div class="pill" id="time-pill">7-10 Min.</div>
+          <button class="secondary" type="button" id="reset">Neu starten</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="card" id="story" aria-live="polite"></section>
+        <aside class="side">
+          <div class="image-window">
+            <img id="side-image" src="assets/hub.png" alt="Illustration einer digitalen Escape-Room-Zentrale">
+          </div>
+          <div class="side-section">
+            <div class="eyebrow">Lösungswort</div>
+            <div class="letters" id="letters" aria-label="Gesammelte Buchstaben des Lösungsworts"></div>
+          </div>
+          <div class="research" id="research"></div>
+          <div class="footer">Recherchiere kurz, entscheide gemeinsam, sichere den Buchstaben.</div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const links = {
+      study: {
+        title: "Studiengangsseite DSWVI",
+        url: "https://www.hs-bremen.de/studieren/studiengang/dualer-studiengang-wirtschafts-und-verwaltungsinformatik-b-a/"
+      },
+      partners: {
+        title: "Praxispartner DSWVI",
+        url: "https://www.hs-bremen.de/studieren/studiengang/dualer-studiengang-wirtschafts-und-verwaltungsinformatik-b-a/partnerunternehmen/"
+      },
+      faculty: {
+        title: "Fakultät Wirtschaftswissenschaften",
+        url: "https://www.hs-bremen.de/die-hsb/fakultaeten/wirtschaftswissenschaften/"
+      },
+      roomfinder: {
+        title: "Raumfinder und Campuspläne",
+        url: "https://www.hs-bremen.de/raumfinder"
+      },
+      handbook: {
+        title: "Modulhandbuch DSWVI",
+        url: "https://www.hs-bremen.de/assets/hsb/de/Dokumente/Fakult%C3%A4ten/Fakult%C3%A4t_1/DSWVI/Modulhandbuch/DSWVI_Modulhandbuch-V_1_1.pdf"
+      }
+    };
+
+    const assets = {
+      hub: "assets/hub.png",
+      dual: "assets/dual-path.png",
+      curriculum: "assets/curriculum-map.png",
+      vault: "assets/vault.png"
+    };
+
+    const assetAlt = {
+      [assets.hub]: "Illustration einer digitalen Escape-Room-Zentrale",
+      [assets.dual]: "Illustration eines dualen Wegs zwischen Hochschule und Praxispartner",
+      [assets.curriculum]: "Illustration eines Curriculum-Pfads mit Modulen und Datenschleusen",
+      [assets.vault]: "Illustration eines geöffneten digitalen Tresors"
+    };
+
+    const rooms = [
+      {
+        key: "G",
+        image: assets.hub,
+        label: "Kammer 1/7",
+        title: "Der Studiensteckbrief flackert",
+        intro: "Auf dem Terminal fehlt die Kennung des Studiengangs. Stelle die Kerndaten richtig ein, damit sich die erste Tür öffnet.",
+        question: "Welche Kombination beschreibt den DSWVI an der Hochschule Bremen korrekt?",
+        type: "single",
+        links: [links.study],
+        options: [
+          { text: "Bachelor of Arts, 7 Semester, 210 Credits", correct: true },
+          { text: "Bachelor of Arts, 6 Semester, 180 Credits", correct: false },
+          { text: "Bachelor of Science, 7 Semester, 210 Credits", correct: false },
+          { text: "Bachelor of Arts, 7 Semester, 180 Credits", correct: false }
+        ],
+        hint: "Schau in der Übersicht nach Abschluss, Regelstudienzeit und Credits.",
+        why: "Richtig: Der Studiengang führt zum Bachelor of Arts, dauert 7 Semester und umfasst 210 Credits."
+      },
+      {
+        key: "O",
+        image: assets.dual,
+        label: "Kammer 2/7",
+        title: "Das Bewerbungsportal verlangt einen Schlüssel",
+        intro: "Der Türscanner fragt nach der entscheidenden Voraussetzung für das duale Studium.",
+        question: "Was brauchst du neben der passenden Hochschulzugangsberechtigung für die Bewerbung?",
+        type: "single",
+        links: [links.study, links.partners],
+        options: [
+          { text: "Einen Studienvertrag mit einem Praxispartner", correct: true },
+          { text: "Eine abgeschlossene Ausbildung in öffentlicher Verwaltung", correct: false },
+          { text: "Ein Vorpraktikum bei einer IT-Abteilung der HSB", correct: false },
+          { text: "Eine Zusage für ein verpflichtendes Auslandssemester", correct: false }
+        ],
+        hint: "Die gesuchte Voraussetzung verbindet Bewerbung und Praxispartner.",
+        why: "Genau: Für die Bewerbung ist ein Studienvertrag mit einem Praxispartner erforderlich."
+      },
+      {
+        key: "V",
+        image: assets.dual,
+        label: "Kammer 3/7",
+        title: "Der Taktgeber der Praxisphasen",
+        intro: "Ein Zeitstrahl liegt durcheinander. Der DSWVI verbindet Hochschule und Betrieb in einem klaren Rhythmus.",
+        question: "Welche Aussage trifft den Praxisbezug am besten?",
+        type: "single",
+        links: [links.study],
+        options: [
+          { text: "Nach Theoriephasen folgt der Theorie-Praxis-Transfer; das 5. Semester findet vollständig beim Praxispartner statt.", correct: true },
+          { text: "Die Praxisphase beginnt erst nach dem 6. Semester als optionales Berufspraktikum.", correct: false },
+          { text: "Die Praxisanteile liegen ausschließlich in Wochenendseminaren an der Hochschule.", correct: false },
+          { text: "Das 5. Semester ist als verpflichtendes internationales Mobilitätssemester angelegt.", correct: false }
+        ],
+        hint: "Achte auf den Begriff Theorie-Praxis-Transfer und auf das besondere 5. Semester.",
+        why: "Tür offen: Die Praxis ist durchgängig integriert, und das fünfte Semester findet komplett beim Praxispartner statt."
+      },
+      {
+        key: "T",
+        image: assets.hub,
+        label: "Kammer 4/7",
+        title: "Partnernetzwerk entsperren",
+        intro: "Vier echte Praxispartner müssen in das Netzwerk gepinnt werden. Markiere alle passenden Namen.",
+        question: "Welche Einrichtungen oder Unternehmen stehen auf der aktuellen Partnerliste?",
+        type: "multi",
+        links: [links.partners],
+        options: [
+          { text: "Dataport AöR", correct: true },
+          { text: "Freie Hansestadt Bremen", correct: true },
+          { text: "Magistrat Bremerhaven", correct: true },
+          { text: "Bremer Straßenbahn AG", correct: true },
+          { text: "Mercedes-Benz Werk Bremen", correct: false },
+          { text: "Airbus Bremen", correct: false }
+        ],
+        hint: "Die echten Beispiele kommen aus Verwaltung, öffentlichem Umfeld, IT und regionaler Wirtschaft.",
+        why: "Netzwerk stabil: Diese vier Beispiele stehen auf der Partnerseite."
+      },
+      {
+        key: "E",
+        image: assets.curriculum,
+        label: "Kammer 5/7",
+        title: "Aufgabenkonsole der digitalen Verwaltung",
+        intro: "Die Konsole zeigt typische Berufssituationen. Nur Aufgaben, die wirklich zum Studiengang passen, liefern Energie.",
+        question: "Welche Aufgaben passen laut Studiengangsseite zu späteren Einsatzfeldern?",
+        type: "multi",
+        links: [links.study],
+        options: [
+          { text: "Geschäftsprozesse analysieren und digital abbilden", correct: true },
+          { text: "IT-Anwendungen betreuen und weiterentwickeln", correct: true },
+          { text: "Technische Anforderungen mit rechtlichen Rahmenbedingungen abstimmen", correct: true },
+          { text: "Digitalisierungsvorhaben planen und begleiten", correct: true },
+          { text: "Steuerbescheide fachlich final erlassen", correct: false },
+          { text: "Netzwerkhardware als Hauptaufgabe installieren und warten", correct: false }
+        ],
+        hint: "Die gesuchten Aufgaben verbinden IT, Organisation, Recht und Projektarbeit.",
+        why: "Richtig kombiniert: Der Studiengang zielt auf Schnittstellenarbeit zwischen IT, Organisation, Recht und Digitalisierung."
+      },
+      {
+        key: "C",
+        image: assets.curriculum,
+        label: "Kammer 6/7",
+        title: "Der Modulpfad muss stimmen",
+        intro: "Die Schleuse prüft, ob du den Mix des Curriculums erkannt hast: Wirtschaft, Informatik, Verwaltung, Recht und Praxis.",
+        question: "Welche vier Inhalte kommen im Studienverlauf oder in Wahlpflichtmodulen vor?",
+        type: "multi",
+        links: [links.study, links.handbook],
+        options: [
+          { text: "Grundlagen der (Wirtschafts-)Informatik", correct: true },
+          { text: "Datenbanksysteme und Dateimanagement", correct: true },
+          { text: "Public Management und digitales Verwaltungshandeln", correct: true },
+          { text: "Informationssicherheit und Datenschutz", correct: true },
+          { text: "Maschinenbaukonstruktion und Werkstoffprüfung", correct: false },
+          { text: "Klinische Dokumentation und Patientenversorgung", correct: false }
+        ],
+        hint: "Der Modulmix hat digitale, wirtschaftliche, verwaltungsbezogene und rechtliche Bausteine.",
+        why: "Perfekt: Diese Inhalte stehen im Studienverlauf, auf der Studiengangsseite oder im Modulhandbuch."
+      },
+      {
+        key: "H",
+        image: assets.hub,
+        label: "Kammer 7/7",
+        title: "Standortsignal an der Weser",
+        intro: "Zum Schluss will der Campusserver wissen, wo der Studienalltag beginnt. Das Studium findet an der Fakultät Wirtschaftswissenschaften statt. Wo findest du diese?",
+        question: "Welcher Standort passt?",
+        type: "single",
+        links: [links.faculty, links.roomfinder],
+        options: [
+          { text: "Campus Werderstraße, Werderstraße 73, direkt an der Weser und in der Nähe von Innenstadt und Café Sand", correct: true },
+          { text: "Campus Airportstadt, Flughafenallee 10, in unmittelbarer Nähe zum Flughafen", correct: false },
+          { text: "Campus Neustadt, Neustadtswall 30, im Herzen der Neustadt", correct: false },
+          { text: "Campus Am Brill, Am Brill 2-4, direkt an der Schlachte", correct: false }
+        ],
+        hint: "Nutze die Fakultätsseite und den Raumfinder. Gesucht ist der Campus der Fakultät Wirtschaftswissenschaften.",
+        why: "Richtig: Der Standort ist der Campus Werderstraße, Werderstraße 73, direkt an der Weser und gut erreichbar aus der Innenstadt."
+      }
+    ];
+
+    const startLinks = [
+      links.study,
+      links.partners,
+      links.faculty
+    ];
+
+    const storageKey = "dswvi-desktop-game-state-v1";
+
+    const state = {
+      screen: "start",
+      room: 0,
+      solved: [],
+      selected: new Set(),
+      feedback: "",
+      feedbackKind: "",
+      mistakes: [],
+      orders: []
+    };
+
+    const story = document.getElementById("story");
+    const scene = document.getElementById("scene");
+    const sideImage = document.getElementById("side-image");
+    const letters = document.getElementById("letters");
+    const research = document.getElementById("research");
+    const roomPill = document.getElementById("room-pill");
+    const reset = document.getElementById("reset");
+
+    function saveState() {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        screen: state.screen,
+        room: state.room,
+        solved: state.solved,
+        selected: [...state.selected],
+        feedback: state.feedback,
+        feedbackKind: state.feedbackKind,
+        mistakes: state.mistakes,
+        orders: state.orders
+      }));
+    }
+
+    function restoreState() {
+      const raw = sessionStorage.getItem(storageKey);
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        state.screen = saved.screen || "start";
+        state.room = Number.isInteger(saved.room) ? saved.room : 0;
+        state.solved = Array.isArray(saved.solved) ? saved.solved : [];
+        state.selected = new Set(Array.isArray(saved.selected) ? saved.selected : []);
+        state.feedback = saved.feedback || "";
+        state.feedbackKind = saved.feedbackKind || "";
+        state.mistakes = Array.isArray(saved.mistakes) ? saved.mistakes : [];
+        state.orders = Array.isArray(saved.orders) ? saved.orders : [];
+      } catch {
+        sessionStorage.removeItem(storageKey);
+      }
+    }
+
+    reset.addEventListener("click", () => {
+      if (!window.confirm("Möchtest du wirklich neu beginnen? Dein aktueller Spielstand geht verloren.")) {
+        return;
+      }
+      sessionStorage.removeItem(storageKey);
+      state.screen = "start";
+      state.room = 0;
+      state.solved = [];
+      state.selected = new Set();
+      state.feedback = "";
+      state.feedbackKind = "";
+      state.mistakes = [];
+      state.orders = [];
+      render();
+    });
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function orderForRoom(index) {
+      if (!state.orders[index]) {
+        state.orders[index] = shuffle(rooms[index].options.map((_, optionIndex) => optionIndex));
+      }
+      return state.orders[index];
+    }
+
+    function setScene(src) {
+      scene.style.setProperty("--scene", `url("${src}")`);
+      sideImage.src = src;
+      sideImage.alt = assetAlt[src] || "Illustration aus dem DSWVI Exit-Game";
+    }
+
+    function renderLetters() {
+      const slots = Array.from({ length: 7 }, () => "?");
+      state.solved.forEach((letter, index) => {
+        slots[index] = letter;
+      });
+      letters.innerHTML = slots.map((letter, index) => `<div class="letter" aria-label="Buchstabe ${index + 1}: ${letter === "?" ? "noch offen" : letter}">${letter}</div>`).join("");
+    }
+
+    function renderResearch(list, intro = "Recherchequelle") {
+      research.innerHTML = `
+        <div class="research-card">
+          <strong>${intro}</strong>
+          <span>Öffne die passende Quelle und finde die Information selbst.</span>
+        </div>
+        ${list.map((link) => `
+          <div class="research-card">
+            <strong>${link.title}</strong>
+            <a href="${link.url}" target="_blank" rel="noopener noreferrer" aria-label="${link.title} öffnen">${link.title} öffnen</a>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function renderStart() {
+      setScene(assets.hub);
+      roomPill.textContent = "Start";
+      renderResearch(startLinks, "Quellen für das Spiel");
+      story.innerHTML = `
+        <div class="eyebrow">Exit-Game</div>
+        <h1>Code der digitalen Stadt</h1>
+        <p>Die digitale Stadt Bremen steht kurz vor dem Update. Sieben Wissensschleusen sind verriegelt. Jede richtige Lösung gibt dir einen Buchstaben. Am Ende entsteht ein Tombola-Code für die Gruppe.</p>
+        <div class="brief">
+          <p><strong>Mission:</strong> Recherchiere kurz auf den HSB-Seiten, kombiniere die Informationen und finde heraus, wie der duale Studiengang Wirtschafts- und Verwaltungsinformatik funktioniert.</p>
+          <p><strong>Spielmodus:</strong> Allein, zu zweit oder als kleine Messegruppe. Laut lesen, Quelle öffnen, entscheiden, Code sichern.</p>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button" id="start">Spiel starten</button>
+        </div>
+      `;
+      document.getElementById("start").addEventListener("click", () => {
+        state.screen = "room";
+        state.room = 0;
+        state.selected = new Set();
+        state.feedback = "";
+        state.feedbackKind = "";
+        render();
+      });
+    }
+
+    function renderRoom() {
+      const room = rooms[state.room];
+      const order = orderForRoom(state.room);
+      setScene(room.image);
+      roomPill.textContent = room.label;
+      renderResearch(room.links);
+
+      const choices = order.map((optionIndex, displayIndex) => {
+        const option = room.options[optionIndex];
+        const selected = state.selected.has(optionIndex) ? " selected" : "";
+        return `<button class="choice${selected}" type="button" data-index="${optionIndex}" aria-pressed="${state.selected.has(optionIndex) ? "true" : "false"}">
+          <span class="tag">${displayIndex + 1}</span>
+          <span>${option.text}</span>
+        </button>`;
+      }).join("");
+
+      story.innerHTML = `
+        <div class="eyebrow">${room.label}</div>
+        <h2>${room.title}</h2>
+        <p>${room.intro}</p>
+        <div class="brief"><p><strong>Rätsel:</strong> ${room.question}</p></div>
+        <div class="choices">${choices}</div>
+        <div class="actions">
+          <button class="primary" type="button" id="check">Prüfen</button>
+          <button class="secondary" type="button" id="hint">Hinweis</button>
+        </div>
+        <div class="feedback ${state.feedbackKind}" id="feedback">${state.feedback || "Wähle deine Antwort und prüfe die Schleuse."}</div>
+      `;
+
+      story.querySelectorAll(".choice").forEach((button) => {
+        button.addEventListener("click", () => {
+          const index = Number(button.dataset.index);
+          if (room.type === "single") {
+            state.selected = new Set([index]);
+          } else if (state.selected.has(index)) {
+            state.selected.delete(index);
+          } else {
+            state.selected.add(index);
+          }
+          state.feedback = "";
+          state.feedbackKind = "";
+          renderRoom();
+          renderLetters();
+        });
+      });
+
+      document.getElementById("hint").addEventListener("click", () => {
+        state.feedback = room.hint;
+        state.feedbackKind = "";
+        renderRoom();
+        renderLetters();
+      });
+
+      document.getElementById("check").addEventListener("click", () => checkRoom(room));
+    }
+
+    function checkRoom(room) {
+      const correctIndexes = room.options
+        .map((option, index) => option.correct ? index : null)
+        .filter((index) => index !== null);
+      const correct = state.selected.size === correctIndexes.length
+        && correctIndexes.every((index) => state.selected.has(index));
+
+      if (correct) {
+        if (!state.solved[state.room]) {
+          state.solved[state.room] = room.key;
+        }
+        state.mistakes[state.room] = 0;
+        state.feedback = `${room.why} Buchstabe gesichert: ${room.key}`;
+        state.feedbackKind = "good";
+        renderRoomSolved(room);
+      } else {
+        const misses = state.mistakes[state.room] || 0;
+        if (misses >= 1) {
+          renderFailed(room);
+          return;
+        }
+        state.mistakes[state.room] = misses + 1;
+        state.feedback = `Noch nicht entriegelt. Das war dein Freiversuch. Tipp: ${room.hint}`;
+        state.feedbackKind = "bad";
+        renderRoom();
+        story.classList.remove("shake");
+        void story.offsetWidth;
+        story.classList.add("shake");
+      }
+      renderLetters();
+    }
+
+    function renderFailed(room) {
+      state.screen = "failed";
+      state.room = 0;
+      state.solved = [];
+      state.selected = new Set();
+      state.feedback = "";
+      state.feedbackKind = "";
+      state.mistakes = [];
+      state.orders = [];
+      setScene(assets.vault);
+      roomPill.textContent = "Neustart";
+      renderResearch([links.study], "Nochmal recherchieren");
+      renderLetters();
+      story.innerHTML = `
+        <div class="eyebrow">System-Neustart</div>
+        <h2>Die Schleuse bleibt verriegelt</h2>
+        <p>Bei <strong>${room.label}</strong> war die zweite Auswahl falsch. Die Sicherheitsroutine setzt das Exit-Game zurück.</p>
+        <div class="brief"><p>Starte neu, recherchiere die Quellen genau und sammle die Buchstaben noch einmal.</p></div>
+        <div class="actions">
+          <button class="primary" type="button" id="again">Von vorn beginnen</button>
+        </div>
+      `;
+      document.getElementById("again").addEventListener("click", () => reset.click());
+      saveState();
+    }
+
+    function renderRoomSolved(room) {
+      renderLetters();
+      story.innerHTML = `
+        <div class="eyebrow">${room.label} gelöst</div>
+        <h2>Buchstabe ${room.key} gesichert</h2>
+        <p>${room.why}</p>
+        <div class="brief"><p>Der Stadtserver speichert den Buchstaben im Lösungswort. Weiter zur nächsten Schleuse.</p></div>
+        <div class="feedback good">${state.feedback}</div>
+        <div class="actions">
+          <button class="primary" type="button" id="next">${state.room === rooms.length - 1 ? "Zum Tresor" : "Nächste Kammer"}</button>
+        </div>
+      `;
+      document.getElementById("next").addEventListener("click", () => {
+        if (state.room === rooms.length - 1) {
+          state.screen = "vault";
+        } else {
+          state.room += 1;
+          state.selected = new Set();
+          state.feedback = "";
+          state.feedbackKind = "";
+        }
+        render();
+      });
+      saveState();
+    }
+
+    function normalize(value) {
+      return value.trim().toUpperCase().replaceAll(" ", "").replaceAll("-", "");
+    }
+
+    function renderVault() {
+      setScene(assets.vault);
+      roomPill.textContent = "Tresor";
+      renderResearch([links.study], "Finale");
+      const word = state.solved.join("");
+      story.innerHTML = `
+        <div class="eyebrow">Finale</div>
+        <h2>Der digitale Tresor wartet</h2>
+        <p>Du hast sieben Buchstaben gesammelt. Gib das Lösungswort ein und erzeuge den Tombola-Code.</p>
+        <div class="success-code">${word.split("").map((letter) => `<span>${letter || "?"}</span>`).join("")}</div>
+        <div class="input-line">
+          <input id="code" type="text" autocomplete="off" placeholder="Lösungswort eingeben">
+          <button class="primary" type="button" id="open">Tresor öffnen</button>
+        </div>
+        <div class="feedback" id="feedback">Der Code beschreibt digitale Lösungen für Staat, Verwaltung und öffentliche Services.</div>
+      `;
+      document.getElementById("open").addEventListener("click", () => {
+        const code = normalize(document.getElementById("code").value);
+        if (code === "GOVTECH") {
+          state.screen = "win";
+          render();
+        } else {
+          const feedback = document.getElementById("feedback");
+          feedback.className = "feedback bad";
+          feedback.textContent = "Der Tresor bleibt zu. Prüfe die Reihenfolge der sieben Buchstaben.";
+        }
+      });
+    }
+
+    function renderWin() {
+      setScene(assets.vault);
+      roomPill.textContent = "Gelöst";
+      renderResearch([links.study, links.partners], "Weiterlesen");
+      story.innerHTML = `
+        <div class="eyebrow">Tresor geöffnet</div>
+        <h2>Tombola-Code: GOVTECH-210</h2>
+        <p>Mission erfüllt. Ihr habt die wichtigsten Stationen des dualen Studiengangs Wirtschafts- und Verwaltungsinformatik freigeschaltet: Studienprofil, Praxisvertrag, Theorie-Praxis-Transfer, Partnernetzwerk, Aufgabenfelder, Curriculum und Studienort an der Weser.</p>
+        <div class="brief">
+          <p><strong>Merksatz:</strong> DSWVI verbindet IT, Organisation, Recht, Wirtschaft und Verwaltung - mit echter Praxis von Anfang an.</p>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button" id="again">Nochmal spielen</button>
+        </div>
+      `;
+      document.getElementById("again").addEventListener("click", () => reset.click());
+      saveState();
+    }
+
+    function render() {
+      renderLetters();
+      if (state.screen === "start") renderStart();
+      if (state.screen === "room") renderRoom();
+      if (state.screen === "vault") renderVault();
+      if (state.screen === "win") renderWin();
+      if (state.screen === "failed") roomPill.textContent = "Neustart";
+      saveState();
+    }
+
+    restoreState();
+    render();
+  </script>
+</body>
+</html>
