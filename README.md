@@ -16,7 +16,7 @@ Dieses Verzeichnis enthält ein kurzes Exit-Game für interessierte Schüler:inn
 - Zielgruppe: Studieninteressierte Schüler:innen.
 - Dauer: ca. 7 bis 10 Minuten.
 - Rätselstationen: 7.
-- Lösungswort: `GOVTECH`.
+- Lösungswort: `xxx`.
 - Tombola-Code: xxx.
 - Die Antwortoptionen in der HTML-Version werden bei jedem Neustart zufällig gemischt.
 
